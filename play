@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>🎂 Cute Birthday Clicker</title>
+  <style>
+    :root {
+      --bg: #fff7fb;
+      --card: #ffffff;
+      --ink: #3a2a2a;
+      --accent: #ff8ac3;
+      --accent-2: #8ad8ff;
+      --accent-3: #ffd36e;
+      --good: #67d39e;
+      --bad: #ff6b6b;
+      --shadow: 0 10px 25px rgba(0,0,0,.08);
+      --radius: 22px;
+    }
+    * { box-sizing: border-box; }
+    html,body { height:100%; }
+    body {
+      margin: 0;
+      font-family: ui-rounded, system-ui, -apple-system, Segoe UI, Roboto, "Helvetica Neue", Arial, "Noto Color Emoji", "Apple Color Emoji", sans-serif;
+      color: var(--ink);
+      background: radial-gradient(1200px 600px at 20% -10%, #ffe3f2 0, transparent 70%),
+                  radial-gradient(1200px 600px at 120% 10%, #e6f7ff 0, transparent 70%),
+                  var(--bg);
+    }
+    .wrap { max-width: 980px; margin: 0 auto; padding: 28px 16px 60px; }
+    header { display:flex; align-items:center; gap:14px; justify-content:center; flex-wrap:wrap; }
+    header h1 { font-size: clamp(24px, 4vw, 38px); margin: 0; }
+    header .sub { opacity:.8; font-size: 14px; }
+
+    .board { margin: 20px auto 14px; background: linear-gradient(180deg, #fff, #fff9fb);
+      border-radius: var(--radius); box-shadow: var(--shadow); padding: 18px; }
+    .hud {
+      display:grid; grid-template-columns: 1fr auto 1fr; align-items:center;
+      gap: 12px; padding: 8px 12px; border-radius: 14px; background:#fff4fa;
+    }
+    .pill {
+      display:inline-flex; align-items:center; gap:8px; padding:8px 12px; border-radius:999px; background:#fff; box-shadow: inset 0 0 0 2px #ffe0ef;
+      font-weight: 700;
+    }
+    .pill small { font-weight:600; opacity:.7; }
+    button.primary {
+      appearance:none; border:0; border-radius:999px; padding:12px 18px; font-weight:800; cursor:pointer;
+      background: linear-gradient(135deg, var(--accent), #ffa4d2);
+      color:#fff; box-shadow: 0 8px 18px rgba(255,138,195,.35);
+      transition: transform .06s ease, filter .2s ease;
+    }
+    button.primary:active { transform: translateY(1px) scale(.99); }
+    button.secondary {
+      appearance:none; border:0; border-radius:12px; padding:10px 14px; font-weight:700; cursor:pointer;
+      background: #fff; color: var(--ink); box-shadow: inset 0 0 0 2px #ffe0ef;
+    }
+
+    .play-area {
+      position: relative; overflow: hidden;
+      height: 430px; margin-top: 14px; border-radius: 18px;
+      background: repeating-linear-gradient(45deg, #fff, #fff 10px, #fffafc 10px, #fffafc 20px);
+      outline: 4px dashed #ffe0ef; outline-offset: -14px;
+    }
+    .target {
+      position: absolute; width: 88px; height: 88px; border-radius: 20px;
+      display: grid; place-items: center; cursor: pointer; user-select: none;
+      background: linear-gradient(180deg, #fff, #fff0f6);
+      border: 3px solid #ffd0e8; box-shadow: var(--shadow);
+      transform: translate(-50%, -50%);
+      transition: transform .08s ease;
+    }
+    .target:active { transform: translate(-50%, -50%) scale(0.96); }
+    .target .emoji { font-size: 42px; line-height:1; }
+    .sparkle { position:absolute; inset:0; pointer-events:none; }
+    .footer-note { text-align:center; opacity:.75; font-size:13px; margin-top: 8px; }
+
+    /* Overlays */
+    .overlay {
+      position: fixed; inset:0; display:none; place-items:center; background: rgba(20, 10, 20, .45);
+      z-index: 30; padding: 20px;
+    }
+    .overlay.show { display:grid; }
+    .dialog {
+      width: min(560px, 92vw); background:#fff; border-radius: 24px; box-shadow: 0 30px 60px rgba(0,0,0,.25);
+      padding: 24px; text-align:center;
+    }
+    .dialog h2 { font-size: 28px; margin: 6px 0 4px; }
+    .dialog p { margin: 0 0 14px; }
+
+    /* Confetti */
+    .confetti { position: fixed; inset:0; overflow:hidden; pointer-events:none; z-index: 40; }
+    .confetti span {
+      position:absolute; top:-10vh; font-size: 22px; animation: fall linear forwards;
+    }
+    @keyframes fall {
+      to { transform: translateY(120vh) rotate(540deg); opacity:.95; }
+    }
+
+    /* Candle */
+    .candle { display:flex; flex-direction:column; align-items:center; margin:10px auto; }
+    .flame {
+      width:18px; height:28px; background: radial-gradient(circle at 30% 30%, #fff6a3, #ff9800 70%);
+      border-radius:50% 50% 50% 50%; animation:flicker 1s infinite alternate;
+    }
+    .wick { width:3px; height:10px; background:black; margin-top:-4px; }
+    .base { width:24px; height:50px; background: pink; border-radius:6px; margin-top:-4px; }
+    .number { font-size:24px; font-weight:bold; margin-top:8px; }
+    @keyframes flicker { from{transform:scale(1);} to{transform:scale(1.1);} }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>🎂 Cute Birthday Clicker</h1>
+      <div class="sub">Catch the cake! Beat the clock. If you lose… a birthday surprise appears ✨</div>
+    </header>
+
+    <main class="board">
+      <div class="hud">
+        <div class="pill">Score: <span id="score">0</span></div>
+        <button class="primary" id="startBtn">Start Game</button>
+        <div class="pill">Time: <span id="time">20</span>s</div>
+      </div>
+      <div class="play-area" id="playArea">
+        <button class="target" id="target" style="display:none;">
+          <span class="emoji" id="emoji">🧁</span>
+          <canvas class="sparkle" id="sparkle" width="88" height="88"></canvas>
+        </button>
+      </div>
+      <div class="footer-note">Tip: Hit the 🧁 as many times as you can before the timer ends. Aim for <b id="goal">12</b>!</div>
+    </main>
+  </div>
+
+  <!-- Win Overlay -->
+  <div class="overlay" id="winOverlay">
+    <div class="dialog">
+      <div style="font-size:42px">🌟 You win!</div>
+      <h2>Sweet reflexes!</h2>
+      <p>Nice! You beat the goal. Want to try again?</p>
+      <button class="secondary" onclick="restart()">Play again</button>
+    </div>
+  </div>
+
+  <!-- Birthday Overlay -->
+  <div class="overlay" id="birthdayOverlay">
+    <div class="dialog">
+      <div style="font-size:44px">🥳🎉</div>
+      <div class="candle">
+        <div class="flame"></div>
+        <div class="wick"></div>
+        <div class="base"></div>
+        <div class="number">18</div>
+      </div>
+      <h2 id="bdTitle">Happy Birthday!</h2>
+      <p id="bdMsg">Wishing you a day filled with cake, smiles, and all your favorite things. 💖</p>
+      <button class="secondary" onclick="restart()">Play again</button>
+    </div>
+  </div>
+
+  <div class="confetti" id="confetti"></div>
+
+  <script>
+    const startBtn=document.getElementById('startBtn');
+    const playArea=document.getElementById('playArea');
+    const target=document.getElementById('target');
+    const scoreEl=document.getElementById('score');
+    const timeEl=document.getElementById('time');
+    const goalEl=document.getElementById('goal');
+    const winOverlay=document.getElementById('winOverlay');
+    const bdayOverlay=document.getElementById('birthdayOverlay');
+    const confettiRoot=document.getElementById('confetti');
+    const sparkle=document.getElementById('sparkle');
+    const spx=sparkle.getContext('2d');
+    let score=0,timeLeft=20,moveTimer=null,tickTimer=null;
+    const goal=12; goalEl.textContent=goal;
+
+    function rand(min,max){return Math.random()*(max-min)+min;}
+    function moveTarget(){const rect=playArea.getBoundingClientRect();const pad=50;const x=rand(pad,rect.width-pad);const y=rand(pad,rect.height-pad);target.style.left=x+'px';target.style.top=y+'px';}
+    function startGame(){resetState();target.style.display='grid';startBtn.disabled=true;moveTimer=setInterval(moveTarget,700);tickTimer=setInterval(()=>{timeLeft--;timeEl.textContent=timeLeft;if(timeLeft<=0)endGame();},1000);moveTarget();}
+    function endGame(){clearInterval(moveTimer);clearInterval(tickTimer);startBtn.disabled=false;if(score>=goal){winOverlay.classList.add('show');}else{showBirthday();}}
+    function restart(){winOverlay.classList.remove('show');bdayOverlay.classList.remove('show');stopSong();clearConfetti();resetState();}
+    function resetState(){score=0;scoreEl.textContent=score;timeLeft=20;timeEl.textContent=timeLeft;target.style.display='none';}
+    target.addEventListener('click',()=>{score++;scoreEl.textContent=score;burstSparkles();blip();const speed=Math.max(340,700-score*18);if(moveTimer){clearInterval(moveTimer);}moveTimer=setInterval(moveTarget,speed);moveTarget();});
+    startBtn.addEventListener('click',startGame);
+
+    function burstSparkles(){const w=sparkle.width,h=sparkle.height;spx.clearRect(0,0,w,h);const dots=14;for(let i=0;i<dots;i++){const a=i/dots*Math.PI*2;const r=8+Math.random()*20;const x=w/2+Math.cos(a)*r;const y=h/2+Math.sin(a)*r;spx.fillStyle=['#ff8ac3','#8ad8ff','#ffd36e','#b7f9d0'][i%4];spx.beginPath();spx.arc(x,y,3.2,0,Math.PI*2);spx.fill();}setTimeout(()=>spx.clearRect(0,0,w,h),120);}
+    let audioCtx;function blip(){try{audioCtx=audioCtx||new(window.AudioContext||window.webkitAudioContext)();const o=audioCtx.createOscillator();const g=audioCtx.createGain();o.type='triangle';o.frequency.setValueAtTime(660,audioCtx.currentTime);g.gain.setValueAtTime(0.0001,audioCtx.currentTime);g.gain.exponentialRampToValueAtTime(0.12,audioCtx.currentTime+0.01);g.gain.exponentialRampToValueAtTime(0.0001,audioCtx.currentTime+0.14);o.connect(g).connect(audioCtx.destination);o.start();o.stop(audioCtx.currentTime+0.15);}catch(e){}}
+
+    function showBirthday(){makeConfetti();playSong();bdayOverlay.classList.add('show');}
+    const confettiChars=['🎉','🎊','🎈','🎂','✨','🍰'];let confettiTimer;
+    function makeConfetti(){clearConfetti();for(let i=0;i<90;i++){const s=document.createElement('span');s.textContent=confettiChars[Math.floor(Math.random()*confettiChars.length)];s.style.left=Math.random()*100+'vw';s.style.fontSize=(16+Math.random()*18)+'px';s.style.animationDuration=(4+Math.random()*4)+'s';confettiRoot.appendChild(s);}confettiTimer=setTimeout(clearConfetti,9000);}
+    function clearConfetti(){if(confettiTimer)clearTimeout(confettiTimer);confettiRoot.innerHTML='';}
+
+    // Melody
+    const melody=[['G4',.3],['G4',.3],['A4',.6],['G4',.6],['C5',.6],['B4',1.0],['G4',.3],['G4',.3],['A4',.6],['G4',.6],['D5',.6],['C5',1.0]];
+    let songStop=null;
+    function freqOf(note){const map={C:0,'C#':1,Db:1,D:2,'D#':3,Eb:3,E:4,F:5,'F#':6,Gb:6,G:7,'G#':8,Ab:8,A:9,'A#':10,Bb:10,B:11};const m=note.match(/([A-G]#?|Bb|Db|Gb)(\d)/);if(!m)return 440;const semis=map[m[1]]+(parseInt(m[2],10)+1)*12;const a4=9+(4+1)*12;return 440*Math.pow(2,(semis-a4)/12);}
+    function playSong(){try{audioCtx=audioCtx||new(window.AudioContext||window.webkitAudioContext)();const g=audioCtx.createGain();g.gain.value=0.0001;g.connect(audioCtx.destination);g.gain.exponentialRampToValueAtTime(0.2,audioCtx.currentTime+0.05);let t=audioCtx.currentTime+0.1;const oscs=[];melody.forEach(([n,dur])=>{const o=audioCtx.createOscillator();const og=audioCtx.createGain();o.type='sine';o.frequency.value=freqOf(n);og.gain.setValueAtTime(0.0001,t);og.gain.exponentialRampToValueAtTime(0.18,t+0.02);og.gain.exponentialRampToValueAtTime(0.0001,t+dur);o.connect(og).connect(g);o.start(t);o.stop(t+dur+0.02);oscs.push(o);t+=dur*1.02;});songStop=()=>{try{g.disconnect();oscs.forEach(o=>o.stop());}catch(e){}};}catch(e){songStop=null;}}
+    function stopSong(){if(songStop){songStop();songStop=null;}}
+
+    // Personal message
+    const message=`Hi, Happy Birthday Poy, Pangit, Jefer! I hope nga subong na Birthday mo, mag-enjoy ka... HAPPY BIRTHDAY PANGIT, LAB YOU ALWAYS AND I MISS YOU.`;
+    document.getElementById('bdMsg').textContent=message;
+  </script>
+</body>
+</html>
